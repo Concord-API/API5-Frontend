@@ -1,4 +1,5 @@
 import type { ThemeDetail } from "@/api/themes"
+import { ThemeShift } from "@/components/theme-shift"
 import { metadataParts } from "./theme-metadata"
 
 type ThemeHeaderProps = {
@@ -47,6 +48,7 @@ export function ThemeHeader({ theme }: ThemeHeaderProps) {
         >
           {metadataParts(theme).join(" · ")}
         </p>
+        {theme.shift != null && <ThemeShift shift={theme.shift} />}
       </div>
     </header>
   )

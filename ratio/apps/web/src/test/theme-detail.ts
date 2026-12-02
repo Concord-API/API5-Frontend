@@ -183,6 +183,26 @@ export const themeDetail = {
     "Inscrição indevida em cadastro de inadimplentes — Em 98,6% das 144 decisões julgadas, houve acolhimento da pretensão do autor. Fonte: DataJud/CNJ, 203 processos, extração de 28.08.2026. Escopo: TJMG, TJRJ e TJSP, matéria cível. Metodologia 1.0.",
 }
 
+export const risingShift = {
+  earlier: {
+    startYear: 2021,
+    endYear: 2024,
+    upheld: 10,
+    judged: 40,
+    rate: 0.25,
+  },
+  recent: {
+    startYear: 2025,
+    endYear: 2026,
+    upheld: 25,
+    judged: 40,
+    rate: 0.625,
+  },
+  direction: "alta",
+  rateDifference: 0.375,
+  pValue: 0.0007,
+}
+
 export const themeNotFoundProblem = {
   type: "https://tools.ietf.org/html/rfc9110#section-15.5.5",
   title: "Recurso não encontrado",
