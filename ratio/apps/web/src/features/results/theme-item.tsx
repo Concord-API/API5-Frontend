@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useId } from "react"
 import type { ThemeSummary } from "@/api/themes"
+import { ThemeShift } from "@/components/theme-shift"
 import { SummarySegments } from "@/features/theme/summary-segments"
 import { formatDate, formatPeriod } from "@/lib/format"
 import { AlignmentBar } from "./alignment-bar"
@@ -58,6 +59,7 @@ export function ThemeItem({ theme, fromSearch }: ThemeItemProps) {
               <SummarySegments segments={theme.summary.lead} />
             </p>
           )}
+          {theme.shift != null && <ThemeShift shift={theme.shift} />}
           <div
             data-testid="theme-footer"
             className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#E6E1D7] pt-3"
