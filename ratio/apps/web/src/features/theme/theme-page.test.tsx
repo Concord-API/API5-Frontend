@@ -12,6 +12,7 @@ import {
   appealFamily,
   belowFloorFamily,
   meritFamily,
+  risingShift,
   themeDetail,
 } from "../../test/theme-detail"
 
@@ -99,6 +100,25 @@ describe("theme header", () => {
     expect(screen.getByTestId("theme-metadata")).toHaveTextContent(
       "12.418 processos · 3 tribunais · 2021 — 2026 · última decisão 30.08.2026"
     )
+  })
+
+  it("shows the shift of a theme that shifted below the metadata line", async () => {
+    answerThemeDetail({ ...themeDetail, shift: risingShift })
+
+    const { title } = await renderTheme()
+
+    const header = title.closest("header") as HTMLElement
+    expect(within(header).getByTestId("theme-shift-rates")).toHaveTextContent(
+      "procedência 25% (n=40) em 2021–2024 → 63% (n=40) em 2025–2026"
+    )
+  })
+
+  it("shows no shift for a theme that did not shift", async () => {
+    answerThemeDetail({ ...themeDetail, shift: null })
+
+    await renderTheme()
+
+    expect(screen.queryByTestId("theme-shift")).not.toBeInTheDocument()
   })
 
   it("shows the alignment by court from the theme detail", async () => {
