@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it, vi } from "vitest"
 import {
   answerCaseDetail,
   answerCaseNotFound,
@@ -100,5 +101,91 @@ describe("case view", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Processo não encontrado na amostra do Ratio."
     )
+  })
+
+  it("shows the DataJud data of a case whose court site is not a source", async () => {
+    answerCaseDetail({
+      ...caseDetail,
+      court: "STJ",
+      courtLevel: "Superior",
+      fields: {
+        caseClass: "Agravo em Recurso Especial",
+        subjects: ["Atraso de vôo", "Indenização por Dano Moral"],
+        judgingBody: "Quarta Turma",
+        judge: null,
+        filedAt: "2026-06-25",
+        decisionDate: "2026-10-21",
+        decisionResult: "Não-Provimento",
+        situation: null,
+      },
+      missingFields: ["judge", "situation"],
+      message: "O DataJud (CNJ) não publica estes campos para este processo.",
+      movements: [
+        { date: "2026-10-21", description: "Não-Provimento · Quarta Turma" },
+      ],
+      source: {
+        name: "DataJud (CNJ)",
+        url: "https://api-publica.datajud.cnj.jus.br/api_publica_stj/_search",
+        extractedAt: "2026-10-25T03:04:28Z",
+      },
+    })
+
+    await renderCase()
+    const fields = screen.getByRole("list", { name: "Dados do processo" })
+
+    expect(screen.queryByRole("note")).toBeNull()
+    expect(fields).toHaveTextContent("ClasseAgravo em Recurso Especial")
+    expect(fields).toHaveTextContent("Decisão21.10.2026 · Não-Provimento")
+    expect(screen.getByTestId("case-field-judge")).toHaveTextContent(
+      "não publicado pelo DataJud"
+    )
+    expect(
+      screen.getByRole("table", { name: "Movimentações públicas" })
+    ).toHaveTextContent("21.10.2026Não-Provimento · Quarta Turma")
+    expect(screen.getByTestId("case-source")).toHaveTextContent(
+      "Fonte: DataJud (CNJ), extração de 25.10.2026"
+    )
+  })
+
+  it("links straight to the case on the official court site", async () => {
+    const url =
+      "https://esaj.tjsp.jus.br/cpopg/search.do?numeroDigitoAnoUnificado=1000001-23.2024"
+    answerCaseDetail({ ...caseDetail, link: { url, direct: true } })
+
+    await renderCase()
+    const link = screen.getByRole("link", { name: /Consultar no site do TJSP/ })
+
+    expect(link).toHaveAttribute("href", url)
+    expect(link).toHaveAttribute("target", "_blank")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
+    expect(screen.queryByText(/busque pelo número/)).toBeNull()
+  })
+
+  it("offers the number to copy when the court has no direct link", async () => {
+    const url =
+      "https://pje-consulta-publica.tjmg.jus.br/pje/ConsultaPublica/listView.seam"
+    const notice =
+      "Processo do PJe do TJMG: a consulta pública do PJe não abre um processo pelo link; cole o número no campo Processo."
+    answerCaseDetail({
+      ...caseDetail,
+      court: "TJMG",
+      link: { url, direct: false, notice },
+    })
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { clipboard: { writeText } })
+
+    await renderCase()
+    const block = screen.getByTestId("case-official-link")
+
+    expect(
+      screen.getByRole("link", { name: /Consultar no site do TJMG/ })
+    ).toHaveAttribute("href", url)
+    expect(block).toHaveTextContent(`Busque pelo número ${NUMBER}.`)
+    expect(block).toHaveTextContent(notice)
+    await userEvent.click(screen.getByRole("button", { name: "Copiar número" }))
+    expect(writeText).toHaveBeenCalledWith(NUMBER)
+    expect(
+      await screen.findByRole("button", { name: "Número copiado" })
+    ).toBeInTheDocument()
   })
 })

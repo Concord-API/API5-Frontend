@@ -23,7 +23,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    exclude: [...configDefaults.exclude, "src/**/*.contract.test.ts"],
+    exclude: [...configDefaults.exclude, "src/**/*.contract.test.ts", "e2e/**"],
     env: { VITE_API_URL: "" },
     setupFiles: ["./src/test/setup.ts"],
     reporters: ["default", "junit"],
