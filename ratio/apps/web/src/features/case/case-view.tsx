@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { useId } from "react"
+import { useId, useState } from "react"
 import type { CaseDetail, CaseFields } from "@/api/case-detail"
 import { formatDate, formatExtractionDate } from "@/lib/format"
 
@@ -11,7 +11,14 @@ const LEVELS: Record<string, string> = {
   AppealPanel: "Turma recursal",
 }
 
-const NOT_PUBLISHED = "não publicado pelo site do tribunal"
+const NOT_PUBLISHED_BY_SITE = "não publicado pelo site do tribunal"
+const NOT_PUBLISHED_BY_DATAJUD = "não publicado pelo DataJud"
+
+function notPublishedOf(detail: CaseDetail) {
+  return detail.source?.name.startsWith("DataJud")
+    ? NOT_PUBLISHED_BY_DATAJUD
+    : NOT_PUBLISHED_BY_SITE
+}
 
 const HEADER =
   "border-b border-foreground px-3 py-2 font-sans text-[13px] font-semibold tracking-[0.04em] text-foreground [font-variant-caps:all-small-caps]"
@@ -81,7 +88,13 @@ export function CaseBackLink({ themeKey }: { themeKey: number | undefined }) {
   )
 }
 
-function FieldList({ fields }: { fields: CaseFields }) {
+function FieldList({
+  fields,
+  notPublished,
+}: {
+  fields: CaseFields
+  notPublished: string
+}) {
   return (
     <ul
       aria-label="Dados do processo"
@@ -99,7 +112,7 @@ function FieldList({ fields }: { fields: CaseFields }) {
           </span>
           {row.value === null ? (
             <span className="font-mono text-[12px] text-muted-foreground italic">
-              {NOT_PUBLISHED}
+              {notPublished}
             </span>
           ) : (
             <span className="font-sans text-[15px] text-foreground">
@@ -163,6 +176,73 @@ function Movements({ detail }: { detail: CaseDetail }) {
   )
 }
 
+function CopyNumber({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false)
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className="ml-2 border border-[#C9C2B4] px-2 py-0.5 font-mono text-[11px] tracking-[0.08em] text-foreground uppercase hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      {copied ? "Número copiado" : "Copiar número"}
+    </button>
+  )
+}
+
+function OfficialLink({
+  detail,
+  number,
+}: {
+  detail: CaseDetail
+  number: string
+}) {
+  if (!detail.link) {
+    return null
+  }
+
+  const court = detail.court ?? "tribunal"
+  const caseNumber = detail.caseNumber ?? number
+
+  return (
+    <div
+      data-testid="case-official-link"
+      className="mt-4 font-sans text-[15px]"
+    >
+      <a
+        href={detail.link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-primary underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        {`Consultar no site do ${court}`}
+        <span aria-hidden="true"> ↗</span>
+        <span className="sr-only"> (abre em nova aba)</span>
+      </a>
+      {!detail.link.direct && (
+        <p className="mt-1 font-mono text-[12px] text-muted-foreground">
+          {`Busque pelo número ${caseNumber}.`}
+          <CopyNumber value={caseNumber} />
+        </p>
+      )}
+      {detail.link.notice && (
+        <p className="mt-1 font-mono text-[12px] text-muted-foreground">
+          {detail.link.notice}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function headingOf(detail: CaseDetail, number: string) {
   return detail.status === "sealed"
     ? "Processo em sigilo"
@@ -207,8 +287,14 @@ export function CaseView({
           {court}
         </p>
       )}
+      <OfficialLink detail={detail} number={number} />
       <UnavailableNote detail={detail} />
-      {detail.fields !== null && <FieldList fields={detail.fields} />}
+      {detail.fields !== null && (
+        <FieldList
+          fields={detail.fields}
+          notPublished={notPublishedOf(detail)}
+        />
+      )}
       {detail.status === "available" &&
         detail.missingFields.length > 0 &&
         detail.message !== null && (
