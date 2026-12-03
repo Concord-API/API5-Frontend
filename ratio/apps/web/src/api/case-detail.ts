@@ -37,6 +37,14 @@ export const caseDetailSchema = z.object({
       extractedAt: z.string(),
     })
     .nullable(),
+  link: z
+    .object({
+      url: z.string().url(),
+      direct: z.boolean(),
+      notice: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
 })
 
 export type CaseFields = z.infer<typeof caseFieldsSchema>
