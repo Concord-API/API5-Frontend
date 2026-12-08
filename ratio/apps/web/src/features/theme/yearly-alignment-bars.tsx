@@ -9,7 +9,7 @@ type YearlyAlignmentBarsProps = {
   precedentSplit?: PrecedentSplit | null
 }
 
-function PrecedentMarker({ split }: { split: PrecedentSplit }) {
+function PrecedentMarker({ split }: Readonly<{ split: PrecedentSplit }>) {
   const { precedent } = split
 
   return (
