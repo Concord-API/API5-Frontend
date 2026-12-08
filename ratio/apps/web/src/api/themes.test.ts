@@ -401,6 +401,26 @@ const detailExample = {
     toPercentage: 0.84,
     polarityLabel: "acolhimento da pretensão do autor",
   },
+  precedentSplit: {
+    precedent: {
+      kind: "Tema",
+      number: 952,
+      thesis: "O reajuste por faixa etária é válido.",
+      judgedAt: "2022-06-01",
+      link: "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?tema=952",
+    },
+    linkMethod: "embedding_cosine+lexical",
+    similarity: 0.8,
+    similarityThreshold: 0.6,
+    minJudged: 20,
+    before: { upheld: 10, judged: 30, rate: 0.333 },
+    after: { upheld: 25, judged: 30, rate: 0.833 },
+    source: {
+      name: "STJ, Precedentes qualificados",
+      url: "https://dadosabertos.web.stj.jus.br/dataset/precedentes-qualificados",
+      extractedAt: "2026-08-20T09:00:00+00:00",
+    },
+  },
   partialTreatment:
     "Na nota de força, a procedência em parte conta como acolhimento.",
   unavailable: [
@@ -508,6 +528,44 @@ describe("fetchThemeDetail", () => {
     respondWithDetail({
       ...detailExample,
       relatedDoctrine: { entries: relatedDoctrine.entries },
+    })
+
+    await expect(fetchThemeDetail(412)).rejects.toBeInstanceOf(z.ZodError)
+  })
+
+  it("accepts the precedent split with its date, both sides and source", async () => {
+    respondWithDetail(detailExample)
+
+    const detail = await fetchThemeDetail(412)
+
+    expect(detail.precedentSplit).toEqual(detailExample.precedentSplit)
+  })
+
+  it("accepts a theme without a precedent split", async () => {
+    respondWithDetail({ ...detailExample, precedentSplit: null })
+
+    const detail = await fetchThemeDetail(412)
+
+    expect(detail.precedentSplit).toBeNull()
+  })
+
+  it("reads a missing precedent split as none", async () => {
+    const withoutSplit: Record<string, unknown> = { ...detailExample }
+    delete withoutSplit.precedentSplit
+    respondWithDetail(withoutSplit)
+
+    const detail = await fetchThemeDetail(412)
+
+    expect(detail.precedentSplit).toBeNull()
+  })
+
+  it("breaks on the parse when the precedent split has no judgment date", async () => {
+    respondWithDetail({
+      ...detailExample,
+      precedentSplit: {
+        ...detailExample.precedentSplit,
+        precedent: { ...detailExample.precedentSplit.precedent, judgedAt: null },
+      },
     })
 
     await expect(fetchThemeDetail(412)).rejects.toBeInstanceOf(z.ZodError)
