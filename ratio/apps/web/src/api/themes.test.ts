@@ -564,7 +564,10 @@ describe("fetchThemeDetail", () => {
       ...detailExample,
       precedentSplit: {
         ...detailExample.precedentSplit,
-        precedent: { ...detailExample.precedentSplit.precedent, judgedAt: null },
+        precedent: {
+          ...detailExample.precedentSplit.precedent,
+          judgedAt: null,
+        },
       },
     })
 
