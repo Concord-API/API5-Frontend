@@ -12,6 +12,7 @@ import {
   appealFamily,
   belowFloorFamily,
   meritFamily,
+  precedentSplitFixture,
   themeDetail,
 } from "../../test/theme-detail"
 
@@ -146,6 +147,26 @@ describe("theme header", () => {
     expect(
       within(list).getByTestId("yearly-alignment-trend")
     ).toHaveTextContent("69,0% → 84,0% na direção predominante")
+  })
+
+  it("marks the precedent judgment date on the yearly alignment", async () => {
+    answerThemeDetail({
+      ...themeDetail,
+      yearlyAlignments: [2021, 2022, 2023].map((year) => ({
+        year,
+        n: 30,
+        percentage: 0.7,
+        polarityLabel: "acolhimento da pretensão do autor",
+      })),
+      precedentSplit: precedentSplitFixture,
+    })
+
+    await renderTheme()
+
+    const yearly = screen.getByRole("region", { name: "Alinhamento por ano" })
+    expect(
+      within(yearly).getByTestId("yearly-alignment-precedent")
+    ).toHaveTextContent("Tema 952 do STJ julgado em 01.06.2022")
   })
 
   it("shows no data when a court has no judgments", async () => {

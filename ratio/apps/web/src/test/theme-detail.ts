@@ -97,6 +97,7 @@ export const themeDetail = {
   ],
   yearlyAlignments: [],
   yearlyTrend: null,
+  precedentSplit: null,
   partialTreatment:
     "Na nota de força, a procedência em parte conta como acolhimento.",
   unavailable: [
