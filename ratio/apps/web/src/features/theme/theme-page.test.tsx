@@ -169,6 +169,31 @@ describe("theme header", () => {
     ).toHaveTextContent("Tema 952 do STJ julgado em 01.06.2022")
   })
 
+  it("says why there is no before and after below the yearly alignment", async () => {
+    const message =
+      "Este tema não tem Tema repetitivo do STJ julgado com similaridade acima do limiar declarado."
+    answerThemeDetail({
+      ...themeDetail,
+      yearlyAlignments: [2021, 2022].map((year) => ({
+        year,
+        n: 30,
+        percentage: 0.7,
+        polarityLabel: "acolhimento da pretensão do autor",
+      })),
+      unavailable: [
+        ...themeDetail.unavailable,
+        { block: "precedentSplit", reason: "notApplicable", message },
+      ],
+    })
+
+    await renderTheme()
+
+    const yearly = screen.getByRole("region", { name: "Alinhamento por ano" })
+    expect(
+      within(yearly).getByTestId("yearly-alignment-precedent-unavailable")
+    ).toHaveTextContent(message)
+  })
+
   it("shows no data when a court has no judgments", async () => {
     answerThemeDetail({
       ...themeDetail,
