@@ -19,7 +19,7 @@ function beforeAndAfter(split: PrecedentSplit): string | null {
   return `Dos processos do tema decididos antes de ${formatDate(precedent.judgedAt)}, ${formatPercent(before.rate)} foram procedentes (n=${formatNumber(before.judged)}); depois, ${formatPercent(after.rate)} (n=${formatNumber(after.judged)}). Isso mostra a ordem no tempo, não a causa.`
 }
 
-function PrecedentMarker({ split }: { split: PrecedentSplit }) {
+function PrecedentMarker({ split }: Readonly<{ split: PrecedentSplit }>) {
   const { precedent } = split
 
   return (
