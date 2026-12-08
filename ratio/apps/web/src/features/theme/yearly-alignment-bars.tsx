@@ -1,5 +1,6 @@
 import { Fragment } from "react"
 import type { PrecedentSplit, YearlyAlignment, YearlyTrend } from "@/api/themes"
+import { findUnavailable, type UnavailableBlock } from "@/api/unavailable"
 import { formatDate, formatNumber, formatPercent } from "@/lib/format"
 import { plainOutcome } from "@/lib/plain-outcome"
 
@@ -7,6 +8,15 @@ type YearlyAlignmentBarsProps = {
   alignments: YearlyAlignment[]
   trend: YearlyTrend | null
   precedentSplit?: PrecedentSplit | null
+  unavailable?: UnavailableBlock[]
+}
+
+function beforeAndAfter(split: PrecedentSplit): string | null {
+  const { before, after, precedent } = split
+  if (before.rate === null || after.rate === null) {
+    return null
+  }
+  return `Dos processos do tema decididos antes de ${formatDate(precedent.judgedAt)}, ${formatPercent(before.rate)} foram procedentes (n=${formatNumber(before.judged)}); depois, ${formatPercent(after.rate)} (n=${formatNumber(after.judged)}). Isso mostra a ordem no tempo, não a causa.`
 }
 
 function PrecedentMarker({ split }: { split: PrecedentSplit }) {
@@ -35,6 +45,7 @@ export function YearlyAlignmentBars({
   alignments,
   trend,
   precedentSplit = null,
+  unavailable = [],
 }: YearlyAlignmentBarsProps) {
   const computedAlignments = alignments.filter(
     (alignment): alignment is YearlyAlignment & { percentage: number } =>
@@ -63,6 +74,13 @@ export function YearlyAlignmentBars({
     judgedYear === null
       ? -1
       : newestFirst.findIndex((alignment) => alignment.year <= judgedYear)
+  const sentence =
+    precedentSplit === null ? null : beforeAndAfter(precedentSplit)
+  const missingSplit =
+    precedentSplit === null
+      ? findUnavailable(unavailable, "precedentSplit")
+      : undefined
+
   const markerPosition = markerIndex === -1 ? newestFirst.length : markerIndex
 
   return (
@@ -143,6 +161,22 @@ export function YearlyAlignmentBars({
           )}
         </ul>
       </div>
+      {sentence !== null && (
+        <p
+          data-testid="yearly-alignment-before-after"
+          className="mt-3 border-t border-[#DCD6C9] pt-3 font-sans text-[13px] text-foreground"
+        >
+          {sentence}
+        </p>
+      )}
+      {missingSplit !== undefined && (
+        <p
+          data-testid="yearly-alignment-precedent-unavailable"
+          className="mt-3 border-t border-[#DCD6C9] pt-3 font-sans text-[13px] text-muted-foreground"
+        >
+          {missingSplit.message}
+        </p>
+      )}
     </section>
   )
 }
