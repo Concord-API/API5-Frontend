@@ -32,6 +32,27 @@ export const belowFloorFamily = {
   ],
 }
 
+export const precedentSplitFixture = {
+  precedent: {
+    kind: "Tema",
+    number: 952,
+    thesis: "O reajuste por faixa etária é válido.",
+    judgedAt: "2022-06-01",
+    link: "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?tema=952",
+  },
+  linkMethod: "embedding_cosine+lexical",
+  similarity: 0.8,
+  similarityThreshold: 0.6,
+  minJudged: 20,
+  before: { upheld: 10, judged: 30, rate: 0.333 },
+  after: { upheld: 25, judged: 30, rate: 0.833 },
+  source: {
+    name: "STJ, Precedentes qualificados",
+    url: "https://dadosabertos.web.stj.jus.br/dataset/precedentes-qualificados",
+    extractedAt: "2026-08-20T09:00:00+00:00",
+  },
+}
+
 export const themeDetail = {
   themeKey: 412,
   name: "Inscrição indevida em cadastro de inadimplentes",
