@@ -260,4 +260,65 @@ describe("yearly alignment bars", () => {
       ).not.toBeInTheDocument()
     })
   })
+  describe("the before and after sentence", () => {
+    const years = [2020, 2021, 2023, 2024].map((year) => ({
+      year,
+      n: 30,
+      percentage: 0.7,
+      polarityLabel: "acolhimento da pretensão do autor",
+    }))
+
+    it("writes the upheld rate before and after the judgment with both n", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={years}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      expect(
+        screen.getByTestId("yearly-alignment-before-after")
+      ).toHaveTextContent(
+        "Dos processos do tema decididos antes de 01.06.2022, 33,3% foram procedentes (n=30); depois, 83,3% (n=30). Isso mostra a ordem no tempo, não a causa."
+      )
+    })
+
+    it("writes no sentence without a precedent split", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={years}
+          trend={null}
+          precedentSplit={null}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("yearly-alignment-before-after")
+      ).not.toBeInTheDocument()
+    })
+
+    it("says why there is no comparison when a side lacks cases", () => {
+      const message =
+        "Há 19 processos julgados antes de 01/06/2022 e 30 depois; cada lado precisa de pelo menos 20 para a comparação."
+
+      render(
+        <YearlyAlignmentBars
+          alignments={years}
+          trend={null}
+          precedentSplit={null}
+          unavailable={[
+            { block: "precedentSplit", reason: "notApplicable", message },
+          ]}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("yearly-alignment-before-after")
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByTestId("yearly-alignment-precedent-unavailable")
+      ).toHaveTextContent(message)
+    })
+  })
 })
