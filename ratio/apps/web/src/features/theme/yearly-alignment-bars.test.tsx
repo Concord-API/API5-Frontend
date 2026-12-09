@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
+import { precedentSplitFixture } from "@/test/theme-detail"
 import { YearlyAlignmentBars } from "./yearly-alignment-bars"
 
 describe("yearly alignment bars", () => {
@@ -169,6 +170,94 @@ describe("yearly alignment bars", () => {
       expect(screen.getAllByText("quem entrou com a ação ganhou")).toHaveLength(
         1
       )
+    })
+  })
+  describe("the precedent judgment marker", () => {
+    const alignment = (year: number) => ({
+      year,
+      n: 30,
+      percentage: 0.7,
+      polarityLabel: "acolhimento da pretensão do autor",
+    })
+
+    function listItems() {
+      return within(
+        screen.getByRole("region", {
+          name: "Anos do alinhamento, role para ver todos",
+        })
+      )
+        .getAllByRole("listitem")
+        .map(
+          (item) =>
+            item.getAttribute("data-testid") +
+            ":" +
+            (item.textContent ?? "").slice(0, 4)
+        )
+    }
+
+    it("marks the judgment date with the precedent and its link", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2021), alignment(2022), alignment(2023)]}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      const marker = screen.getByTestId("yearly-alignment-precedent")
+      expect(marker).toHaveTextContent("Tema 952 do STJ julgado em 01.06.2022")
+      expect(within(marker).getByRole("link")).toHaveAttribute(
+        "href",
+        precedentSplitFixture.precedent.link
+      )
+    })
+
+    it("places the marker right above the judgment year", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2021), alignment(2022), alignment(2023)]}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      expect(listItems()).toEqual([
+        "yearly-alignment-row:2023",
+        "yearly-alignment-precedent:Tema",
+        "yearly-alignment-row:2022",
+        "yearly-alignment-row:2021",
+      ])
+    })
+
+    it("places the marker between the neighbour years when the judgment year has no result", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2020), alignment(2021), alignment(2024)]}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      expect(listItems()).toEqual([
+        "yearly-alignment-row:2024",
+        "yearly-alignment-precedent:Tema",
+        "yearly-alignment-row:2021",
+        "yearly-alignment-row:2020",
+      ])
+    })
+
+    it("does not mark anything without a precedent split", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2021), alignment(2022)]}
+          trend={null}
+          precedentSplit={null}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("yearly-alignment-precedent")
+      ).not.toBeInTheDocument()
     })
   })
 })

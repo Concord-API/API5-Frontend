@@ -1,15 +1,40 @@
-import type { YearlyAlignment, YearlyTrend } from "@/api/themes"
-import { formatNumber, formatPercent } from "@/lib/format"
+import { Fragment } from "react"
+import type { PrecedentSplit, YearlyAlignment, YearlyTrend } from "@/api/themes"
+import { formatDate, formatNumber, formatPercent } from "@/lib/format"
 import { plainOutcome } from "@/lib/plain-outcome"
 
 type YearlyAlignmentBarsProps = {
   alignments: YearlyAlignment[]
   trend: YearlyTrend | null
+  precedentSplit?: PrecedentSplit | null
+}
+
+function PrecedentMarker({ split }: Readonly<{ split: PrecedentSplit }>) {
+  const { precedent } = split
+
+  return (
+    <li
+      data-testid="yearly-alignment-precedent"
+      className="flex items-center gap-2 font-sans text-[13px] text-foreground"
+    >
+      <span className="h-px flex-1 bg-foreground" aria-hidden="true" />
+      <a
+        href={precedent.link}
+        target="_blank"
+        rel="noreferrer"
+        className="underline underline-offset-2 hover:text-[#7B0D14]"
+      >
+        {`${precedent.kind} ${precedent.number} do STJ julgado em ${formatDate(precedent.judgedAt)}`}
+      </a>
+      <span className="h-px flex-1 bg-foreground" aria-hidden="true" />
+    </li>
+  )
 }
 
 export function YearlyAlignmentBars({
   alignments,
   trend,
+  precedentSplit = null,
 }: YearlyAlignmentBarsProps) {
   const computedAlignments = alignments.filter(
     (alignment): alignment is YearlyAlignment & { percentage: number } =>
@@ -28,6 +53,17 @@ export function YearlyAlignmentBars({
   const latestYear = Math.max(
     ...computedAlignments.map((alignment) => alignment.year)
   )
+
+  const newestFirst = [...computedAlignments].reverse()
+  const judgedYear =
+    precedentSplit === null
+      ? null
+      : Number(precedentSplit.precedent.judgedAt.slice(0, 4))
+  const markerIndex =
+    judgedYear === null
+      ? -1
+      : newestFirst.findIndex((alignment) => alignment.year <= judgedYear)
+  const markerPosition = markerIndex === -1 ? newestFirst.length : markerIndex
 
   return (
     <section
@@ -61,43 +97,50 @@ export function YearlyAlignmentBars({
         className="mt-3 max-h-[320px] overflow-y-auto pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ul className="flex flex-col gap-3">
-          {[...computedAlignments].reverse().map((alignment) => (
-            <li
-              key={alignment.year}
-              data-testid="yearly-alignment-row"
-              data-latest={alignment.year === latestYear ? "true" : undefined}
-              className={`flex flex-col gap-1 ${
-                alignment.year === latestYear
-                  ? "border-l-4 border-[#7B0D14] pl-3"
-                  : ""
-              }`}
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <span
-                  className={`font-mono text-xs text-foreground ${
-                    alignment.year === latestYear ? "font-bold" : ""
-                  }`}
-                >
-                  {alignment.year}
-                </span>
-                <span className="font-mono text-xs text-foreground">
-                  {formatPercent(alignment.percentage)}
-                  {` · n ${formatNumber(alignment.n)}`}
-                </span>
-              </div>
-              <div className="h-2 bg-[#E4CFCF]" aria-hidden="true">
-                <div
-                  className="h-full bg-[#7B0D14]"
-                  style={{ width: `${alignment.percentage * 100}%` }}
-                />
-              </div>
-              {sharedLabel === null && (
-                <span className="font-sans text-[13px] text-muted-foreground">
-                  {plainOutcome(alignment.polarityLabel)}
-                </span>
+          {newestFirst.map((alignment, index) => (
+            <Fragment key={alignment.year}>
+              {precedentSplit !== null && index === markerPosition && (
+                <PrecedentMarker split={precedentSplit} />
               )}
-            </li>
+              <li
+                data-testid="yearly-alignment-row"
+                data-latest={alignment.year === latestYear ? "true" : undefined}
+                className={`flex flex-col gap-1 ${
+                  alignment.year === latestYear
+                    ? "border-l-4 border-[#7B0D14] pl-3"
+                    : ""
+                }`}
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <span
+                    className={`font-mono text-xs text-foreground ${
+                      alignment.year === latestYear ? "font-bold" : ""
+                    }`}
+                  >
+                    {alignment.year}
+                  </span>
+                  <span className="font-mono text-xs text-foreground">
+                    {formatPercent(alignment.percentage)}
+                    {` · n ${formatNumber(alignment.n)}`}
+                  </span>
+                </div>
+                <div className="h-2 bg-[#E4CFCF]" aria-hidden="true">
+                  <div
+                    className="h-full bg-[#7B0D14]"
+                    style={{ width: `${alignment.percentage * 100}%` }}
+                  />
+                </div>
+                {sharedLabel === null && (
+                  <span className="font-sans text-[13px] text-muted-foreground">
+                    {plainOutcome(alignment.polarityLabel)}
+                  </span>
+                )}
+              </li>
+            </Fragment>
           ))}
+          {precedentSplit !== null && markerPosition === newestFirst.length && (
+            <PrecedentMarker split={precedentSplit} />
+          )}
         </ul>
       </div>
     </section>
