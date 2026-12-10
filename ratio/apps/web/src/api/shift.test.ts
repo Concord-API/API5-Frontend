@@ -5,7 +5,7 @@ import { server } from "../test/server"
 import { noShiftingThemes, shiftingThemes } from "../test/themes"
 import { fetchThemeShifts } from "./shift"
 
-function respondWithShifts(body: unknown) {
+function respondWithShifts(body: Record<string, unknown>) {
   let requested: URL | undefined
   server.use(
     http.get("/api/themes/shifts", ({ request }) => {
