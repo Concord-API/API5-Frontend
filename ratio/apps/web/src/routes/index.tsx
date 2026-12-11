@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { JusticeIllustration } from "@/components/justice-illustration"
 import { Logo } from "@/components/logo"
 import { SearchForm } from "@/features/search/search-form"
+import { ShiftingThemes } from "@/features/search/shifting-themes"
 import { Suggestions } from "@/features/search/suggestions"
 
 export const Route = createFileRoute("/")({
@@ -24,6 +25,7 @@ function Home() {
           <SearchForm onSearch={search} />
           <Suggestions onSearch={search} />
         </div>
+        <ShiftingThemes />
       </div>
     </main>
   )
