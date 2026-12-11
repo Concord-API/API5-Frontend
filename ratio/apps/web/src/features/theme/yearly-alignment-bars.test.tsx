@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
+import { precedentSplitFixture } from "@/test/theme-detail"
 import { YearlyAlignmentBars } from "./yearly-alignment-bars"
 
 describe("yearly alignment bars", () => {
@@ -169,6 +170,155 @@ describe("yearly alignment bars", () => {
       expect(screen.getAllByText("quem entrou com a ação ganhou")).toHaveLength(
         1
       )
+    })
+  })
+  describe("the precedent judgment marker", () => {
+    const alignment = (year: number) => ({
+      year,
+      n: 30,
+      percentage: 0.7,
+      polarityLabel: "acolhimento da pretensão do autor",
+    })
+
+    function listItems() {
+      return within(
+        screen.getByRole("region", {
+          name: "Anos do alinhamento, role para ver todos",
+        })
+      )
+        .getAllByRole("listitem")
+        .map(
+          (item) =>
+            item.getAttribute("data-testid") +
+            ":" +
+            (item.textContent ?? "").slice(0, 4)
+        )
+    }
+
+    it("marks the judgment date with the precedent and its link", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2021), alignment(2022), alignment(2023)]}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      const marker = screen.getByTestId("yearly-alignment-precedent")
+      expect(marker).toHaveTextContent("Tema 952 do STJ julgado em 01.06.2022")
+      expect(within(marker).getByRole("link")).toHaveAttribute(
+        "href",
+        precedentSplitFixture.precedent.link
+      )
+    })
+
+    it("places the marker right above the judgment year", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2021), alignment(2022), alignment(2023)]}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      expect(listItems()).toEqual([
+        "yearly-alignment-row:2023",
+        "yearly-alignment-precedent:Tema",
+        "yearly-alignment-row:2022",
+        "yearly-alignment-row:2021",
+      ])
+    })
+
+    it("places the marker between the neighbour years when the judgment year has no result", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2020), alignment(2021), alignment(2024)]}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      expect(listItems()).toEqual([
+        "yearly-alignment-row:2024",
+        "yearly-alignment-precedent:Tema",
+        "yearly-alignment-row:2021",
+        "yearly-alignment-row:2020",
+      ])
+    })
+
+    it("does not mark anything without a precedent split", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={[alignment(2021), alignment(2022)]}
+          trend={null}
+          precedentSplit={null}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("yearly-alignment-precedent")
+      ).not.toBeInTheDocument()
+    })
+  })
+  describe("the before and after sentence", () => {
+    const years = [2020, 2021, 2023, 2024].map((year) => ({
+      year,
+      n: 30,
+      percentage: 0.7,
+      polarityLabel: "acolhimento da pretensão do autor",
+    }))
+
+    it("writes the upheld rate before and after the judgment with both n", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={years}
+          trend={null}
+          precedentSplit={precedentSplitFixture}
+        />
+      )
+
+      expect(
+        screen.getByTestId("yearly-alignment-before-after")
+      ).toHaveTextContent(
+        "Dos processos do tema decididos antes de 01.06.2022, 33,3% foram procedentes (n=30); depois, 83,3% (n=30). Isso mostra a ordem no tempo, não a causa."
+      )
+    })
+
+    it("writes no sentence without a precedent split", () => {
+      render(
+        <YearlyAlignmentBars
+          alignments={years}
+          trend={null}
+          precedentSplit={null}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("yearly-alignment-before-after")
+      ).not.toBeInTheDocument()
+    })
+
+    it("says why there is no comparison when a side lacks cases", () => {
+      const message =
+        "Há 19 processos julgados antes de 01/06/2022 e 30 depois; cada lado precisa de pelo menos 20 para a comparação."
+
+      render(
+        <YearlyAlignmentBars
+          alignments={years}
+          trend={null}
+          precedentSplit={null}
+          unavailable={[
+            { block: "precedentSplit", reason: "notApplicable", message },
+          ]}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("yearly-alignment-before-after")
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByTestId("yearly-alignment-precedent-unavailable")
+      ).toHaveTextContent(message)
     })
   })
 })

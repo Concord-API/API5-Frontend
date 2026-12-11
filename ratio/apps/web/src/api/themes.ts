@@ -130,6 +130,33 @@ export const yearlyTrendSchema = z.object({
   polarityLabel: z.string(),
 })
 
+export const splitSideSchema = z.object({
+  upheld: z.number().int(),
+  judged: z.number().int(),
+  rate: z.number().nullable(),
+})
+
+export const precedentSplitSchema = z.object({
+  precedent: z.object({
+    kind: z.string(),
+    number: z.number().int(),
+    thesis: z.string(),
+    judgedAt: z.string(),
+    link: z.url({ protocol: /^https$/ }),
+  }),
+  linkMethod: z.string(),
+  similarity: z.number(),
+  similarityThreshold: z.number(),
+  minJudged: z.number().int(),
+  before: splitSideSchema,
+  after: splitSideSchema,
+  source: z.object({
+    name: z.string(),
+    url: z.string(),
+    extractedAt: z.string().nullable(),
+  }),
+})
+
 export const themeDetailSchema = z.object({
   themeKey: z.number().int(),
   name: z.string(),
@@ -148,6 +175,7 @@ export const themeDetailSchema = z.object({
   yearlyAlignments: z.array(yearlyAlignmentSchema).optional().default([]),
   yearlyTrend: yearlyTrendSchema.nullable().optional().default(null),
   shift: themeShiftSchema.nullish(),
+  precedentSplit: precedentSplitSchema.nullable().optional().default(null),
   partialTreatment: z.string(),
   unavailable: z.array(unavailableBlockSchema),
   relatedDoctrine: relatedDoctrineSchema,
@@ -166,6 +194,7 @@ export type OutcomeFamily = z.infer<typeof outcomeFamilySchema>
 export type CourtAlignment = z.infer<typeof courtAlignmentSchema>
 export type YearlyAlignment = z.infer<typeof yearlyAlignmentSchema>
 export type YearlyTrend = z.infer<typeof yearlyTrendSchema>
+export type PrecedentSplit = z.infer<typeof precedentSplitSchema>
 
 export type ThemePeriod = "5y" | "2y" | "all"
 

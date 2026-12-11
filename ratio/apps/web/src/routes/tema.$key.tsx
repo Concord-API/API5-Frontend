@@ -81,6 +81,8 @@ function Theme() {
                 <YearlyAlignmentBars
                   alignments={data.yearlyAlignments}
                   trend={data.yearlyTrend}
+                  precedentSplit={data.precedentSplit}
+                  unavailable={data.unavailable}
                 />
               </aside>
             </div>
