@@ -5,4 +5,5 @@ coverage/
 pnpm-lock.yaml
 .pnpm-store/
 test-results/
+playwright-report/
 apps/web/src/routeTree.gen.ts
