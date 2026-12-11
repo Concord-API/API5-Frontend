@@ -4,6 +4,7 @@ import { getJson } from "./client"
 import { relatedDoctrineSchema } from "./doctrine"
 import { provenanceSchema } from "./provenance"
 import { scopeSchema } from "./scope"
+import { themeShiftSchema } from "./shift"
 import { unavailableBlockSchema } from "./unavailable"
 
 export const strengthLevelSchema = z.enum([
@@ -58,6 +59,7 @@ export const themeSummarySchema = z.object({
   additionalCourtCount: z.number().int(),
   numbersCourts: z.array(z.string()).nullish(),
   summary: themeResultSummarySchema.nullable(),
+  shift: themeShiftSchema.nullish(),
 })
 
 export const courtCountSchema = z.object({
@@ -172,6 +174,7 @@ export const themeDetailSchema = z.object({
   courtAlignments: z.array(courtAlignmentSchema).optional(),
   yearlyAlignments: z.array(yearlyAlignmentSchema).optional().default([]),
   yearlyTrend: yearlyTrendSchema.nullable().optional().default(null),
+  shift: themeShiftSchema.nullish(),
   precedentSplit: precedentSplitSchema.nullable().optional().default(null),
   partialTreatment: z.string(),
   unavailable: z.array(unavailableBlockSchema),

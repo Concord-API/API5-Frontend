@@ -145,4 +145,40 @@ describe("ThemeItem", () => {
     expect(within(link).getByText("—")).toBeInTheDocument()
     expect(within(link).getByText("/100")).toBeInTheDocument()
   })
+
+  it("shows the shift of a theme that shifted", async () => {
+    await renderItem({
+      ...completeTheme,
+      shift: {
+        earlier: {
+          startYear: 2021,
+          endYear: 2024,
+          upheld: 30,
+          judged: 50,
+          rate: 0.6,
+        },
+        recent: {
+          startYear: 2025,
+          endYear: 2026,
+          upheld: 15,
+          judged: 50,
+          rate: 0.3,
+        },
+        direction: "queda",
+        rateDifference: -0.3,
+        pValue: 0.0026,
+      },
+    })
+
+    const link = screen.getByRole("link", { name: completeTheme.name })
+    expect(within(link).getByTestId("theme-shift-rates")).toHaveTextContent(
+      "procedência 60% (n=50) em 2021–2024 → 30% (n=50) em 2025–2026"
+    )
+  })
+
+  it("shows no shift for a theme that did not shift", async () => {
+    await renderItem({ ...completeTheme, shift: null })
+
+    expect(screen.queryByTestId("theme-shift")).not.toBeInTheDocument()
+  })
 })

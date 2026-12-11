@@ -716,3 +716,61 @@ describe("fetchThemeDetail", () => {
     expect(error.detail).toBe("Tema não encontrado.")
   })
 })
+
+const risingShift = {
+  earlier: {
+    startYear: 2021,
+    endYear: 2024,
+    upheld: 10,
+    judged: 40,
+    rate: 0.25,
+  },
+  recent: {
+    startYear: 2025,
+    endYear: 2026,
+    upheld: 25,
+    judged: 40,
+    rate: 0.625,
+  },
+  direction: "alta",
+  rateDifference: 0.375,
+  pValue: 0.0007,
+}
+
+describe("theme shift", () => {
+  it("preserves the shift of a theme in the search", async () => {
+    respondWith({
+      ...contractExample,
+      themes: [{ ...contractExample.themes[0], shift: risingShift }],
+    })
+
+    const list = await fetchThemes({ q: "inscricao indevida" })
+
+    expect(list.themes[0].shift).toEqual(risingShift)
+  })
+
+  it("preserves the shift of a theme in the detail", async () => {
+    respondWithDetail({ ...detailExample, shift: risingShift })
+
+    const detail = await fetchThemeDetail(412)
+
+    expect(detail.shift).toEqual(risingShift)
+  })
+
+  it("accepts a theme without shift", async () => {
+    respondWithDetail({ ...detailExample, shift: null })
+
+    const detail = await fetchThemeDetail(412)
+
+    expect(detail.shift ?? null).toBeNull()
+  })
+
+  it("breaks on the parse when the direction is unknown", async () => {
+    respondWithDetail({
+      ...detailExample,
+      shift: { ...risingShift, direction: "up" },
+    })
+
+    await expect(fetchThemeDetail(412)).rejects.toBeInstanceOf(z.ZodError)
+  })
+})
