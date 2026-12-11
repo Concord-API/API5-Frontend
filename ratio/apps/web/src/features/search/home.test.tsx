@@ -4,17 +4,28 @@ import { http, HttpResponse } from "msw"
 import { beforeEach, describe, expect, it } from "vitest"
 import { renderRoute } from "../../test/render"
 import { server } from "../../test/server"
-import { emptyList } from "../../test/themes"
+import { emptyList, shiftingThemes } from "../../test/themes"
 
 beforeEach(() => {
   server.use(
     http.get("/api/themes", () =>
       HttpResponse.json({ ...emptyList, query: "" })
-    )
+    ),
+    http.get("/api/themes/shifts", () => HttpResponse.json(shiftingThemes))
   )
 })
 
 describe("home screen", () => {
+  it("shows the shifting themes below the search", async () => {
+    await renderRoute("/")
+
+    const block = await screen.findByRole("region", {
+      name: "Temas em mudança",
+    })
+    expect(block).toHaveTextContent("Cobrança indevida")
+    expect(block).toHaveTextContent("Juros abusivos")
+  })
+
   it("shows the logo and the tagline", async () => {
     await renderRoute("/")
 

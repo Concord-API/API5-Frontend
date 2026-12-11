@@ -181,3 +181,73 @@ export function answerNever() {
     })
   )
 }
+
+export const shiftingThemes = {
+  total: 2,
+  themes: [
+    {
+      themeKey: 2,
+      name: "Cobrança indevida",
+      subjectArea: "CONSUMIDOR",
+      shift: {
+        earlier: {
+          startYear: 2021,
+          endYear: 2024,
+          upheld: 10,
+          judged: 40,
+          rate: 0.25,
+        },
+        recent: {
+          startYear: 2025,
+          endYear: 2026,
+          upheld: 25,
+          judged: 40,
+          rate: 0.625,
+        },
+        direction: "alta" as const,
+        rateDifference: 0.375,
+        pValue: 0.0007,
+      },
+    },
+    {
+      themeKey: 1,
+      name: "Juros abusivos",
+      subjectArea: "BANCARIO",
+      shift: {
+        earlier: {
+          startYear: 2021,
+          endYear: 2024,
+          upheld: 30,
+          judged: 50,
+          rate: 0.6,
+        },
+        recent: {
+          startYear: 2025,
+          endYear: 2026,
+          upheld: 15,
+          judged: 50,
+          rate: 0.3,
+        },
+        direction: "queda" as const,
+        rateDifference: -0.3,
+        pValue: 0.0026,
+      },
+    },
+  ],
+  provenance: fullList.provenance,
+  unavailable: [],
+}
+
+export const noShiftingThemes = {
+  total: 0,
+  themes: [],
+  provenance: fullList.provenance,
+  unavailable: [
+    {
+      block: "themeShifts",
+      reason: "notApplicable" as const,
+      message:
+        "Nenhum tema mudou de forma significativa entre 2021–2024 e 2025–2026.",
+    },
+  ],
+}
